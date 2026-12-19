@@ -18,7 +18,7 @@ void get_URL( const string& host, const string& path )
   std::string payload = "";
   payload += "GET " + path + " HTTP/1.1\r\n";
   payload += "Host: " + host + "\r\n";
-  payload += "Connection: close" + "\r\n";
+  payload += "Connection: close\r\n";
   payload += "\r\n";
 
   socket.write_all(payload);

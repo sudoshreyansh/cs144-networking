@@ -3,40 +3,56 @@
 
 using namespace std;
 
-ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ) {}
+ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ) {
+  buf_.resize(capacity);
+  start_ = 0;
+  end_ = 0;
+  is_closed_ = false;
+}
 
 // Push data to stream, but only as much as available capacity allows.
 void Writer::push( string data )
 {
-  // Your code here (and in each method below)
-  debug( "Writer::push({}) not yet implemented", data );
+  if ( is_closed_ ) return;
+
+  uint64_t available_cap = available_capacity();
+  uint64_t n = data.size();
+  n = std::min(n, available_cap);
+  if ( n == 0 ) return;
+
+  uint64_t bytes_to_write = std::min(available_cap, capacity_ - end_);
+  std::memcpy(buf_.data() + end_, data.data(), bytes_to_write);
+  n -= bytes_to_write;
+  total_bytes_pushed_ += bytes_to_write;
+
+  if ( n > 0 ) {
+    std::memcpy(buf_.data(), data.data() + bytes_to_write, n);
+    total_bytes_pushed_ += n;
+  }
 }
 
 // Signal that the stream has reached its ending. Nothing more will be written.
 void Writer::close()
 {
-  debug( "Writer::close() not yet implemented" );
+  is_closed_ = true;
 }
 
 // Has the stream been closed?
 bool Writer::is_closed() const
 {
-  debug( "Writer::is_closed() not yet implemented" );
-  return {}; // Your code here.
+  return is_closed_;
 }
 
 // How many bytes can be pushed to the stream right now?
 uint64_t Writer::available_capacity() const
 {
-  debug( "Writer::available_capacity() not yet implemented" );
-  return {}; // Your code here.
+  return (start_ - end_ + capacity_) % capacity_;
 }
 
 // Total number of bytes cumulatively pushed to the stream
 uint64_t Writer::bytes_pushed() const
 {
-  debug( "Writer::bytes_pushed() not yet implemented" );
-  return {}; // Your code here.
+  return total_bytes_pushed_;
 }
 
 // Peek at the next bytes in the buffer -- ideally as many as possible.
@@ -45,33 +61,34 @@ uint64_t Writer::bytes_pushed() const
 // the caller to do a lot of extra work.
 string_view Reader::peek() const
 {
-  debug( "Reader::peek() not yet implemented" );
-  return {}; // Your code here.
+  auto available_bytes = bytes_buffered();
+  return std::string_view(buf_.data() + start_, std::min(available_bytes, capacity_ - start_));
 }
 
 // Remove `len` bytes from the buffer.
 void Reader::pop( uint64_t len )
 {
-  debug( "Reader::pop({}) not yet implemented", len );
+  len = std::min(len, bytes_buffered());
+
+  uint64_t og_start = start_;
+  start_ = (start_ + len) % capacity_;
+  total_bytes_popped_ += (start_ - og_start + capacity_) % capacity_;
 }
 
 // Is the stream finished (closed and fully popped)?
 bool Reader::is_finished() const
 {
-  debug( "Reader::is_finished() not yet implemented" );
-  return {}; // Your code here.
+  return bytes_buffered == 0 && is_closed_;
 }
 
 // Number of bytes currently buffered (pushed and not popped)
 uint64_t Reader::bytes_buffered() const
 {
-  debug( "Reader::bytes_buffered() not yet implemented" );
-  return {}; // Your code here.
+  return (end_ - start_ + capacity_) % capacity_;
 }
 
 // Total number of bytes cumulatively popped from stream
 uint64_t Reader::bytes_popped() const
 {
-  debug( "Reader::bytes_popped() not yet implemented" );
-  return {}; // Your code here.
+  return total_bytes_popped_;
 }

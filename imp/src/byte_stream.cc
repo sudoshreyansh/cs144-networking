@@ -1,5 +1,6 @@
 #include "byte_stream.hh"
 #include "debug.hh"
+#include <cstring>
 
 using namespace std;
 
@@ -21,12 +22,12 @@ void Writer::push( string data )
   if ( n == 0 ) return;
 
   uint64_t bytes_to_write = std::min(available_cap, capacity_ - end_);
-  std::memcpy(static_cast<void*>(buf_.data() + end_), static_cast<void*>(data.data()), bytes_to_write);
+  std::memcpy(buf_.data() + end_, data.data(), bytes_to_write);
   n -= bytes_to_write;
   total_bytes_pushed_ += bytes_to_write;
 
   if ( n > 0 ) {
-    std::memcpy(static_cast<void*>(buf_.data()), static_cast<void*>(data.data() + bytes_to_write), n);
+    std::memcpy(buf_.data(), data.data() + bytes_to_write, n);
     total_bytes_pushed_ += n;
   }
 }

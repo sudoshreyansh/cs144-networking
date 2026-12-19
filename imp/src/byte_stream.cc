@@ -18,7 +18,7 @@ void Writer::push( string data )
   n = std::min(n, available_cap);
   if ( n == 0 ) return;
 
-  auto end = (start_ + num_bytes_ + 1) % capacity_;
+  auto end = (start_ + num_bytes_) % capacity_;
   uint64_t bytes_to_write = std::min(n, capacity_ - end);
   std::memcpy(buf_.data() + end, data.data(), bytes_to_write);
 

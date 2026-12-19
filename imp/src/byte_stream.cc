@@ -4,7 +4,7 @@
 
 using namespace std;
 
-ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ), buf_(), start_(0), end_(0), is_closed_(false) {
+ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ), buf_(), start_(0), end_(0) {
   buf_.resize(capacity);
 }
 

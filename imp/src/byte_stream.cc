@@ -68,12 +68,9 @@ void Reader::pop( uint64_t len )
 {
   len = std::min(len, num_bytes_);
 
-  uint64_t og_start = start_;
   start_ = (start_ + len) % capacity_;
-
-  auto popped = (start_ - og_start + capacity_) % capacity_;
-  total_bytes_popped_ += popped;
-  num_bytes_ -= popped;
+  total_bytes_popped_ += len;
+  num_bytes_ -= len;
 }
 
 // Is the stream finished (closed and fully popped)?

@@ -79,7 +79,7 @@ void Reader::pop( uint64_t len )
 // Is the stream finished (closed and fully popped)?
 bool Reader::is_finished() const
 {
-  return bytes_buffered == 0 && is_closed_;
+  return bytes_buffered() == 0 && is_closed_;
 }
 
 // Number of bytes currently buffered (pushed and not popped)

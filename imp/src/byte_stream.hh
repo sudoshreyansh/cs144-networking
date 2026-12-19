@@ -28,7 +28,6 @@ protected:
 
   std::string buf_;
   uint64_t start_;
-  uint64_t end_;
   uint64_t num_bytes_{0};
   bool is_closed_{false};
 

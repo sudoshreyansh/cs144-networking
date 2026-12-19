@@ -4,7 +4,7 @@
 
 using namespace std;
 
-ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ), buf_(), start_(0), end_(0) {
+ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ), buf_(), start_(0) {
   buf_.resize(capacity);
 }
 
@@ -18,16 +18,17 @@ void Writer::push( string data )
   n = std::min(n, available_cap);
   if ( n == 0 ) return;
 
-  uint64_t bytes_to_write = std::min(available_cap, capacity_ - end_);
-  std::memcpy(buf_.data() + end_, data.data(), bytes_to_write);
+  total_bytes_pushed_ += n;
+  num_bytes_ += n;
+
+  auto end = (start_ + num_bytes_ + 1) % capacity_;
+  uint64_t bytes_to_write = std::min(n, capacity_ - end);
+  std::memcpy(buf_.data() + end, data.data(), bytes_to_write);
   n -= bytes_to_write;
 
   if ( n > 0 ) {
     std::memcpy(buf_.data(), data.data() + bytes_to_write, n);
   }
-
-  total_bytes_pushed_ += n;
-  num_bytes_ += n;
 }
 
 // Signal that the stream has reached its ending. Nothing more will be written.

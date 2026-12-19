@@ -21,12 +21,13 @@ void Writer::push( string data )
   uint64_t bytes_to_write = std::min(available_cap, capacity_ - end_);
   std::memcpy(buf_.data() + end_, data.data(), bytes_to_write);
   n -= bytes_to_write;
-  total_bytes_pushed_ += bytes_to_write;
 
   if ( n > 0 ) {
     std::memcpy(buf_.data(), data.data() + bytes_to_write, n);
-    total_bytes_pushed_ += n;
   }
+
+  total_bytes_pushed_ += n;
+  num_bytes_ += n;
 }
 
 // Signal that the stream has reached its ending. Nothing more will be written.
@@ -44,7 +45,7 @@ bool Writer::is_closed() const
 // How many bytes can be pushed to the stream right now?
 uint64_t Writer::available_capacity() const
 {
-  return (start_ - end_ + capacity_) % capacity_;
+  return capacity_ - num_bytes_;
 }
 
 // Total number of bytes cumulatively pushed to the stream
@@ -59,30 +60,32 @@ uint64_t Writer::bytes_pushed() const
 // the caller to do a lot of extra work.
 string_view Reader::peek() const
 {
-  auto available_bytes = bytes_buffered();
-  return std::string_view(buf_.data() + start_, std::min(available_bytes, capacity_ - start_));
+  return std::string_view(buf_.data() + start_, std::min(num_bytes_, capacity_ - start_));
 }
 
 // Remove `len` bytes from the buffer.
 void Reader::pop( uint64_t len )
 {
-  len = std::min(len, bytes_buffered());
+  len = std::min(len, num_bytes_);
 
   uint64_t og_start = start_;
   start_ = (start_ + len) % capacity_;
-  total_bytes_popped_ += (start_ - og_start + capacity_) % capacity_;
+
+  auto popped = (start_ - og_start + capacity_) % capacity_;
+  total_bytes_popped_ += popped;
+  num_bytes_ -= popped;
 }
 
 // Is the stream finished (closed and fully popped)?
 bool Reader::is_finished() const
 {
-  return bytes_buffered() == 0 && is_closed_;
+  return num_bytes_ == 0 && is_closed_;
 }
 
 // Number of bytes currently buffered (pushed and not popped)
 uint64_t Reader::bytes_buffered() const
 {
-  return (end_ - start_ + capacity_) % capacity_;
+  return num_bytes_;
 }
 
 // Total number of bytes cumulatively popped from stream

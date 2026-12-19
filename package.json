@@ -1,0 +1,13 @@
+{
+  "name": "cs144-networking",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start-env": "bash ./start-env.sh",
+    "stop-env": "bash ./stop-env.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}

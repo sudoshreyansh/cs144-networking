@@ -7,6 +7,7 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
 {
   auto writer = output_.writer();
   uint64_t available_capacity = writer.available_capacity();
+  if ( is_last_substring ) last_index_ = data.size() + first_index;
 
   uint64_t data_start = first_index;
   uint64_t data_end = first_index + data.size();
@@ -46,6 +47,10 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
       writer.skip(pending_bytes_.front().size);
       pending_bytes_.pop_front();
     }
+  }
+
+  if ( next_index_ == last_index_ ) {
+    writer.close();
   }
 }
 

@@ -51,4 +51,5 @@ private:
   ByteStream output_;
   uint64_t next_index_{0};
   std::list<ByteRange> pending_bytes_{};
+  uint64_t last_index_{INT64_MAX};
 };

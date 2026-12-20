@@ -29,7 +29,7 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
       uint64_t chunk_size = chunk_end - first_index;
 
       pending_bytes_.insert(it, {first_index, chunk_size});
-      writer.push(std::string_view(data.data() + first_index - data_start, chunk_size), first_index - next_index_);
+      writer.push(std::string_view(data.data() + first_index - data_start, chunk_size), first_index - next_index_, true);
     }
 
     n -= it->start_index + it->size - first_index;
@@ -39,11 +39,11 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
 
   if ( n > 0 ) {
     pending_bytes_.insert(it, {first_index, n});
-    writer.push(std::string_view(data.data() + first_index - data_start, n), first_index - next_index_);
+    writer.push(std::string_view(data.data() + first_index - data_start, n), first_index - next_index_, true);
   }
 
   while ( pending_bytes_.size() > 0 ) {
-    if ( next_index_ == pending_bytes_.front().start_index ) break;
+    if ( next_index_ != pending_bytes_.front().start_index ) break;
 
     next_index_ = pending_bytes_.front().start_index + pending_bytes_.front().size;
     writer.skip(pending_bytes_.front().size);

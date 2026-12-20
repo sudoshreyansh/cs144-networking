@@ -9,7 +9,7 @@ ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ), buf_(), sta
 }
 
 // Push data to stream, but only as much as available capacity allows.
-void Writer::push( string_view data, uint64_t with_skip )
+void Writer::push( string_view data, uint64_t with_skip, bool ignore_counters )
 {
   if ( is_closed_ ) return;
 
@@ -26,7 +26,7 @@ void Writer::push( string_view data, uint64_t with_skip )
     std::memcpy(buf_.data(), data.data() + bytes_to_write, n - bytes_to_write);
   }
 
-  if (!with_skip) {
+  if (ignore_counters) {
     total_bytes_pushed_ += n;
     num_bytes_ += n;
   }

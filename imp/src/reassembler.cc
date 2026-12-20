@@ -5,9 +5,10 @@ using namespace std;
 
 void Reassembler::insert( uint64_t first_index, string data, bool is_last_substring )
 {
-  auto writer = output_.writer();
+  auto& writer = output_.writer();
   uint64_t available_capacity = writer.available_capacity();
   if ( is_last_substring ) last_index_ = data.size() + first_index;
+  if ( next_index_ == last_index_ ) writer.close();
 
   uint64_t data_start = first_index;
   uint64_t data_end = first_index + data.size();
@@ -50,9 +51,7 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
     pending_bytes_.pop_front();
   }
 
-  if ( next_index_ == last_index_ ) {
-    writer.close();
-  }
+  if ( next_index_ == last_index_ ) writer.close();
 }
 
 // How many bytes are stored in the Reassembler itself?

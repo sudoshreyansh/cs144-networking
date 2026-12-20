@@ -9,16 +9,16 @@ ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ), buf_(), sta
 }
 
 // Push data to stream, but only as much as available capacity allows.
-void Writer::push( string data )
+void Writer::push( string_view data, uint64_t with_skip )
 {
   if ( is_closed_ ) return;
 
-  uint64_t available_cap = available_capacity();
+  uint64_t available_cap = available_capacity() - with_skip;
   uint64_t n = data.size();
   n = std::min(n, available_cap);
   if ( n == 0 ) return;
 
-  auto end = (start_ + num_bytes_) % capacity_;
+  auto end = (start_ + num_bytes_ + with_skip) % capacity_;
   uint64_t bytes_to_write = std::min(n, capacity_ - end);
   std::memcpy(buf_.data() + end, data.data(), bytes_to_write);
 
@@ -26,8 +26,16 @@ void Writer::push( string data )
     std::memcpy(buf_.data(), data.data() + bytes_to_write, n - bytes_to_write);
   }
 
-  total_bytes_pushed_ += n;
-  num_bytes_ += n;
+  if (!with_skip) {
+    total_bytes_pushed_ += n;
+    num_bytes_ += n;
+  }
+}
+
+void Writer::skip( uint64_t count ) {
+  count = std::min(capacity_ - num_bytes_, count);
+  total_bytes_pushed_ += count;
+  num_bytes_ += count;
 }
 
 // Signal that the stream has reached its ending. Nothing more will be written.

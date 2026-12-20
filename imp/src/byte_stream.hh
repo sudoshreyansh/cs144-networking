@@ -38,7 +38,8 @@ protected:
 class Writer : public ByteStream
 {
 public:
-  void push( std::string data ); // Push data to stream, but only as much as available capacity allows.
+  void push( std::string_view data, uint64_t with_skip = 0 ); // Push data to stream, but only as much as available capacity allows.
+  void skip( uint64_t count );
   void close();                  // Signal that the stream has reached its ending. Nothing more will be written.
 
   bool is_closed() const;              // Has the stream been closed?

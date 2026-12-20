@@ -26,7 +26,7 @@ void Writer::push( string_view data, uint64_t with_skip, bool ignore_counters )
     std::memcpy(buf_.data(), data.data() + bytes_to_write, n - bytes_to_write);
   }
 
-  if (ignore_counters) {
+  if (!ignore_counters) {
     total_bytes_pushed_ += n;
     num_bytes_ += n;
   }

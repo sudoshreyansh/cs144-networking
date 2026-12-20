@@ -21,9 +21,9 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
   uint64_t n = data_view.size();
 
   auto it = pending_bytes_.begin();
-  while ( it->start_index + it->size <= data_start ) it++;
+  while ( it != pending_bytes_.end() && it->start_index + it->size <= data_start ) it++;
 
-  while ( it->start_index < data_end && n > 0 ) {
+  while ( it != pending_bytes_.end() && it->start_index < data_end && n > 0 ) {
     if ( first_index < it->start_index ) {
       uint64_t chunk_end = std::min(it->start_index, first_index + n);
       uint64_t chunk_size = chunk_end - first_index;
@@ -34,6 +34,7 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
 
     n -= it->start_index + it->size - first_index;
     first_index = it->start_index + it->size;
+    it++;
   }
 
   if ( n > 0 ) {
@@ -42,11 +43,11 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
   }
 
   while ( pending_bytes_.size() > 0 ) {
-    if ( next_index_ == pending_bytes_.front().start_index ) {
-      next_index_ = pending_bytes_.front().start_index + pending_bytes_.front().size;
-      writer.skip(pending_bytes_.front().size);
-      pending_bytes_.pop_front();
-    }
+    if ( next_index_ == pending_bytes_.front().start_index ) break;
+
+    next_index_ = pending_bytes_.front().start_index + pending_bytes_.front().size;
+    writer.skip(pending_bytes_.front().size);
+    pending_bytes_.pop_front();
   }
 
   if ( next_index_ == last_index_ ) {
